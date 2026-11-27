@@ -22,7 +22,7 @@
         </div>
       </div>
 
-       <div class="header-actions">
+      <div class="header-actions">
         <span id="user-email" class="user-email"></span>
 
         <div class="settings-wrapper">
@@ -33,7 +33,7 @@
             </svg>
           </button>
 
-          <div id="settings-menu" class="settings-menu" hidden>      
+          <div id="settings-menu" class="settings-menu" hidden>
             <button id="logout-button" class="settings-menu-item">
               Sair
             </button>
@@ -43,13 +43,77 @@
     </header>
 
     <main class="dashboard-content">
-      <div class="welcome-card">
-        <span class="form-label"> CENTRAL DE SEGURANÇA </span>
-        <h2>Bem-vindo(a) de volta</h2>
-        <p>
-          Este é um painel provisório. O monitoramento de dispositivos e
-          alertas vai ser aqui eu acho.
+      <div class="page-heading">
+        <h2>Visão geral</h2>
+        <p>Dispositivos e alertas da sua central.</p>
+      </div>
+
+      <!-- shown only when the user has no devices yet -->
+
+      <div id="empty-state" class="panel empty-state" hidden>
+        <h3>Nenhum dispositivo ainda</h3>
+        <p class="panel-empty">
+          Como não há dispositivos reais conectados, gere dispositivos
+          simulados (câmeras, sensores e alarmes) para montar o painel.
         </p>
+
+        <button id="seed-button" class="seed-button">
+          Gerar dispositivos de exemplo
+        </button>
+
+        <span id="seed-message" class="seed-message"></span>
+      </div>
+
+      <!-- shown only when there is at least one device -->
+
+      <div id="dashboard-data" class="dashboard-data" hidden>
+        <section class="summary-grid" aria-label="Resumo">
+          <div class="summary-card">
+            <span class="summary-label">Dispositivos</span>
+            <strong id="count-total">0</strong>
+          </div>
+
+          <div class="summary-card">
+            <span class="summary-label"><i class="dot online"></i> Online</span>
+            <strong id="count-online">0</strong>
+          </div>
+
+          <div class="summary-card">
+            <span class="summary-label"><i class="dot offline"></i> Offline</span>
+            <strong id="count-offline">0</strong>
+          </div>
+
+          <div class="summary-card">
+            <span class="summary-label"><i class="dot alert"></i> Alertas ativos</span>
+            <strong id="count-alerts">0</strong>
+          </div>
+        </section>
+
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="panel-header">
+              <h3>Dispositivos</h3>
+
+              <div id="filters" class="filters">
+                <button type="button" class="filter-btn active" data-filter="all">Todos</button>
+                <button type="button" class="filter-btn" data-filter="camera">Câmeras</button>
+                <button type="button" class="filter-btn" data-filter="sensor">Sensores</button>
+                <button type="button" class="filter-btn" data-filter="alarm">Alarmes</button>
+              </div>
+            </div>
+
+            <div id="device-list" class="device-grid"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h3>Alertas recentes</h3>
+            </div>
+
+            <ul id="alert-list" class="alert-list"></ul>
+            <p id="alerts-empty" class="panel-empty">Nenhum alerta por enquanto.</p>
+          </section>
+        </div>
       </div>
     </main>
 
