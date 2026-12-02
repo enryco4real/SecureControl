@@ -34,6 +34,7 @@
           </button>
 
           <div id="settings-menu" class="settings-menu" hidden>
+            
             <button id="logout-button" class="settings-menu-item">
               Sair
             </button>
@@ -49,23 +50,27 @@
       </div>
 
       <!-- shown only when the user has no devices yet -->
-
+  
       <div id="empty-state" class="panel empty-state" hidden>
         <h3>Nenhum dispositivo ainda</h3>
         <p class="panel-empty">
-          Como não há dispositivos reais conectados, gere dispositivos
-          simulados (câmeras, sensores e alarmes) para montar o painel.
+          Como não há dispositivos reais conectados, adicione dispositivos
+          simulados (câmeras, sensores e alarmes) um a um ou instaure o
+          conjunto de exemplo.
         </p>
 
-        <button id="seed-button" class="seed-button">
-          Gerar dispositivos de exemplo
-        </button>
+        <div class="empty-actions">
+          <button id="empty-add-button" class="btn btn-primary">
+            Adicionar dispositivo
+          </button>
 
-        <span id="seed-message" class="seed-message"></span>
+          <button id="seed-button" class="btn btn-secondary">
+            Instaurar dispositivos de exemplo
+          </button>
+        </div>
       </div>
 
       <!-- shown only when there is at least one device -->
-
       <div id="dashboard-data" class="dashboard-data" hidden>
         <section class="summary-grid" aria-label="Resumo">
           <div class="summary-card">
@@ -94,12 +99,16 @@
             <div class="panel-header">
               <h3>Dispositivos</h3>
 
-              <div id="filters" class="filters">
-                <button type="button" class="filter-btn active" data-filter="all">Todos</button>
-                <button type="button" class="filter-btn" data-filter="camera">Câmeras</button>
-                <button type="button" class="filter-btn" data-filter="sensor">Sensores</button>
-                <button type="button" class="filter-btn" data-filter="alarm">Alarmes</button>
-              </div>
+              <button id="add-device-button" class="btn btn-primary btn-sm">
+                Adicionar dispositivo
+              </button>
+            </div>
+
+            <div id="filters" class="filters">
+              <button type="button" class="filter-btn active" data-filter="all">Todos</button>
+              <button type="button" class="filter-btn" data-filter="camera">Câmeras</button>
+              <button type="button" class="filter-btn" data-filter="sensor">Sensores</button>
+              <button type="button" class="filter-btn" data-filter="alarm">Alarmes</button>
             </div>
 
             <div id="device-list" class="device-grid"></div>
@@ -116,6 +125,108 @@
         </div>
       </div>
     </main>
+
+    <!-- add device window -->
+    <dialog id="add-modal" class="modal" aria-labelledby="add-modal-title">
+      <form id="add-form" class="modal-body">
+        <h3 id="add-modal-title">Adicionar dispositivo</h3>
+
+        <div class="field">
+          <label for="device-preset">Modelo de exemplo</label>
+          <select id="device-preset">
+            <option value="">Personalizado (preencher manualmente)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="device-type">Tipo</label>
+          <select id="device-type">
+            <option value="camera">Câmera</option>
+            <option value="sensor">Sensor</option>
+            <option value="alarm">Alarme</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="device-name">Nome</label>
+          <input type="text" id="device-name" maxlength="40" placeholder="Ex.: Câmera do quintal" autocomplete="off" required />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="device-location">Local</label>
+            <input type="text" id="device-location" maxlength="40" placeholder="Ex.: Quintal" autocomplete="off" required />
+          </div>
+
+          <div class="field">
+            <label for="device-status">Status inicial</label>
+            <select id="device-status">
+              <option value="online">Online</option>
+              <option value="offline">Offline</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- only for cameras, where the live image will appears -->
+        <div id="stream-field" class="field">
+          <label for="device-stream">URL da transmissão (opcional)</label>
+          <input type="url" id="device-stream" placeholder="https://..." autocomplete="off" />
+        </div>
+
+        <span id="add-message" class="modal-error"></span>
+
+        <div class="modal-actions">
+          <button type="button" id="add-cancel" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" id="add-submit" class="btn btn-primary">Adicionar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- delete confirmation window -->
+    <dialog id="confirm-modal" class="modal" aria-labelledby="confirm-title">
+      <div class="modal-body">
+        <h3 id="confirm-title">Excluir dispositivo</h3>
+        <p id="confirm-text" class="modal-text"></p>
+
+        <div class="modal-actions">
+          <button type="button" id="confirm-cancel" class="btn btn-secondary">Cancelar</button>
+          <button type="button" id="confirm-delete" class="btn btn-danger">Excluir</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- camera view window, the screen below is where the real image will be mounted -->
+    <dialog id="camera-modal" class="modal modal-wide" aria-labelledby="camera-title">
+      <div class="modal-body">
+        <div class="camera-header">
+          <div>
+            <h3 id="camera-title"></h3>
+            <p id="camera-location" class="modal-text"></p>
+          </div>
+
+          <span id="camera-status" class="status"></span>
+        </div>
+
+        <div id="camera-screen" class="camera-screen">
+          <span id="camera-live" class="camera-live" hidden><i class="dot"></i> AO VIVO</span>
+
+          <div id="camera-placeholder" class="camera-placeholder">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3" />
+              <line x1="2" y1="2" x2="22" y2="22" />
+            </svg>
+
+            <strong id="camera-placeholder-title"></strong>
+            <span id="camera-placeholder-text"></span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="camera-close" class="btn btn-secondary">Fechar</button>
+        </div>
+      </div>
+    </dialog>
 
     <script type="module" src="dashboard.js"></script>
   </body>
